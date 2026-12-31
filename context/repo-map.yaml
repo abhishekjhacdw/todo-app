@@ -1,0 +1,110 @@
+schema_version: repo-map.v1
+commit: 4ae58c2                      # repo commit this map describes; a mismatch flags a stale map
+
+protected:                           # paths the coding agent must not edit
+  - .codex/
+  - docs/prd.md
+  - docs/ard.md
+  - docs/ui/
+  - backend/api/auth/                 # the Auth Kit, when the app has one
+  - frontend/src/auth/
+
+layers:
+  backend:
+    backend/api/__init__.py: "FastAPI package marker for the Todo application."
+    backend/api/auth/KIT_VERSION: "Auth Kit version marker; records the installed kit release."
+    backend/api/auth/__init__.py: "Auth Kit package marker."
+    backend/api/auth/deps.py: "Auth Kit dependencies: auth_lifespan(), current_user(), require_user(), and require_role() wire dev or OIDC identity into FastAPI."
+    backend/api/auth/dev.py: "Auth Kit dev identity model and parse_dev_user() helper for X-Dev-User headers."
+    backend/api/auth/oidc.py: "OIDC token validation: loads discovery/JWKS metadata, caches RS256 keys, validates bearer tokens, and maps claims to CurrentUser."
+    backend/api/auth/public_routes.py: "Auth Kit public route allowlist for GET /api/health, GET /api/ready, and GET /api/auth/config."
+    backend/api/auth/roles.py: "Auth Kit app role declaration; exposes the user role."
+    backend/api/auth/routes.py: "Auth Kit API routes: GET /api/auth/config returns auth settings and GET /api/auth/me returns the signed-in user."
+    backend/api/auth/settings.py: "Auth Kit settings loader and URL validation for dev and OIDC modes, including ROLE_MAP parsing."
+    backend/api/main.py: "FastAPI entry point; creates app, starts auth before init_db(), registers auth and task routers, handles validation errors, and exposes /api/health and /api/ready."
+    backend/api/models.py: "Database configuration and SQLAlchemy models: Task table, SQLite fallback, engine/session factories, init_db(), get_session(), and test reset helper."
+    backend/api/repositories/tasks.py: "TaskRepository data access: list(status), create(), update(), delete(), and get() over persisted tasks."
+    backend/api/routes/tasks.py: "Authenticated task REST endpoints under /api/tasks for list, create, patch, and delete; requires the user role."
+    backend/api/schemas.py: "Pydantic task schemas: TaskRead, TaskCreate, and TaskPatch with title trimming, extra-field rejection, and PATCH field validation."
+    backend/api/seed_demo_data.py: "Seed command entry point placeholder for python -m api.seed_demo_data."
+
+  frontend:
+    frontend/src/App.jsx: "React app shell; creates the QueryClient, handles /auth/callback, and renders SharedTaskList behind RequireRole(['user'])."
+    frontend/src/auth/AccessDenied.tsx: "Auth Kit UI helper; renders the access denied alert."
+    frontend/src/auth/AuthProvider.tsx: "Auth Kit provider; loads /api/auth/config and /api/auth/me, manages dev/OIDC sign-in, sign-out, token renewal, and authFetch."
+    frontend/src/auth/RequireAuth.tsx: "Auth Kit route guard; redirects anonymous users to sign-in and renders loading, denied, signed-out, and error states."
+    frontend/src/auth/RequireRole.tsx: "Auth Kit role guard; wraps RequireAuth and renders children only when the current user has one of the required roles."
+    frontend/src/auth/authFetch.ts: "Authenticated fetch helper; enforces same-origin /api/ requests, attaches bearer tokens, retries once after renewal, and signs out on 401."
+    frontend/src/auth/callback.tsx: "Auth callback component; calls finishSignIn() when anonymous and shows sign-in status or failure text."
+    frontend/src/auth/useAuth.ts: "Auth context types and useAuth() hook for roles, sign-in, sign-out, finishSignIn, and authFetch."
+    frontend/src/components/tasks/DeleteTaskDialog.jsx: "Delete-task confirmation dialog; focuses Delete task, shows the selected title, and calls onDelete(task.id) or onClose()."
+    frontend/src/components/tasks/EditTaskDialog.jsx: "Edit-task-title dialog; manages title/error state, validates nonblank titles, and calls onSave(task.id, title)."
+    frontend/src/components/tasks/TaskCreatePanel.jsx: "Create shared task panel; renders Task title input with <task title> placeholder, validates nonblank titles, and calls onAddTask()."
+    frontend/src/components/tasks/TaskFilterTabs.jsx: "Status filter tablist; renders All, Open, and Done tabs with counts from allTasks and calls onSelect()."
+    frontend/src/components/tasks/TaskListPanel.jsx: "Filtered task list panel; renders filter heading, TaskFilterTabs, error state, empty state, and TaskRow items."
+    frontend/src/components/tasks/TaskRow.jsx: "Single task row; displays TaskStatusTag, title, Mark done/not done, Edit, and Delete actions."
+    frontend/src/components/tasks/TaskStatusTag.jsx: "Task status badge component; renders Open or Done with the matching tag class."
+    frontend/src/main.jsx: "React bootstrap; imports styles, wraps App in AuthProvider, and mounts into #root."
+    frontend/src/pages/SharedTaskList.jsx: "Office todo board page; syncs filter URL state, calls useTaskStore(), renders header/sidebar/summary/create/list panels, dialogs, and sign-out."
+    frontend/src/services/apiClient.js: "Task API request helper; enforces relative /api/tasks routes, injects auth fetcher, serializes JSON, and raises ApiClientError."
+    frontend/src/services/taskApi.js: "Task service factory; validates status/title and exposes listTasks(), createTask(), updateTask(), deleteTask(), and task status mapping."
+    frontend/src/setupTests.js: "Jest setup file; installs @testing-library/jest-dom matchers."
+    frontend/src/store/taskStore.js: "Task state layer; provides createTaskStore() and useTaskStore() using React Query mutations, filters, refreshes, and error state."
+    frontend/src/styles.css: "Frontend stylesheet entry; imports approved docs/ui tokens and component CSS."
+
+  tests:
+    backend/tests/test_auth_wiring.py: "API tests for Auth Kit wiring: public health/config endpoints and dev-mode /api/auth/me roles."
+    backend/tests/test_task_persistence.py: "Persistence and authorization tests for task CRUD, status filters, database refresh behavior, and user-role enforcement."
+    backend/tests/test_task_validation.py: "Task validation tests for rejected create/patch payloads, invalid status/id values, and missing task responses."
+    backend/tests/test_tasks_api.py: "Task API tests for response shape, create, patch, delete, role/auth failures, invalid fields, and status filtering."
+    e2e/features/feat-001-shared-task-list.feature: "Gherkin scenarios for FEAT-001 shared task workflows: add, edit, status changes, delete, and filters."
+    e2e/fixtures/feat-001-shared-task-list.seed.json: "Playwright seed fixture with task records and FAC scenario mappings for shared task-list acceptance tests."
+    e2e/support/auth.ts: "Playwright auth fixture; provides asUser() by setting X-Dev-User headers and re-exports expect."
+    e2e/support/global-setup.ts: "Playwright global setup; seeds the FAC-005 scenario before tests."
+    e2e/support/seed.ts: "Playwright SQLite seeding helpers: readSeed(), scenarioTitles(), resetDatabaseForScenario(), and resetDatabase()."
+    e2e/support/tasks.ts: "Playwright task UI helpers for row lookup, visibility/status assertions, and row action clicks."
+    e2e/tests/feat-001/fac-001.spec.ts: "Playwright FAC-001 test for adding an open shared task from the Task title field."
+    e2e/tests/feat-001/fac-002.spec.ts: "Playwright FAC-002 test for editing a task title and retaining it after refresh."
+    e2e/tests/feat-001/fac-003.spec.ts: "Playwright FAC-003 test for marking tasks done/not done and retaining statuses after refresh."
+    e2e/tests/feat-001/fac-004.spec.ts: "Playwright FAC-004 test for deleting a task and keeping it absent after refresh."
+    e2e/tests/feat-001/fac-005.spec.ts: "Playwright FAC-005 test for All, Open, and Done task filtering."
+    e2e/tests/ui-parity/walk.spec.ts: "UI parity walker; opens configured screens/dialogs, captures HTML and screenshots, and supports button open instructions."
+    frontend/src/App.test.jsx: "Jest tests for App auth routing: /auth/callback outside protected routes and user-role screen wrapping with sign out."
+    frontend/src/AuthProvider.integration.test.jsx: "Jest integration test for AuthProvider loading auth config and profile before rendering protected App content."
+    frontend/src/components/tasks/__tests__/SharedTaskList.test.jsx: "Jest workflow tests for shared task-list wording, add/filter/status/error/empty states, and API-backed behavior."
+    frontend/src/components/tasks/__tests__/TaskDialogs.test.jsx: "Jest dialog tests for edit and delete dialog wording, validation, and callbacks."
+    frontend/src/pages/SharedTaskList.test.jsx: "Jest page tests for add, filter, refresh, edit dialog, delete dialog, persistence, and cancel flows."
+    frontend/src/store/taskStore.test.js: "Jest tests for task API route safety, injected authFetch, store loading/mutations, query refreshes, and no browser-storage persistence."
+
+  config:
+    .gitignore: "Repository ignore rules for dependencies, builds, caches, local databases, virtualenvs, reports, logs, and environment files."
+    README.md: "Project README; identifies the Todo App."
+    backend/pyproject.toml: "Backend tooling configuration for ruff, coverage, and pytest import paths."
+    backend/requirements.txt: "Backend Python dependencies for FastAPI, SQLAlchemy, Auth Kit JWT/OIDC support, PostgreSQL, uvicorn, pytest, and coverage."
+    buildiq.preview.json: "BuildIQ Preview Contract v1; declares backend FastAPI, frontend React dev process, health path, and seed command."
+    e2e/.gitignore: "E2E ignore rules for Playwright outputs, reports, node_modules, and temporary SQLite files."
+    e2e/package.json: "Playwright package manifest with the test script and pinned @playwright/test dependency."
+    e2e/playwright.config.ts: "Playwright configuration: frontend/backend URLs, SQLite path, global setup, Chromium project, and web server commands."
+    frontend/babel.config.cjs: "Babel/Jest transform configuration for env, React automatic runtime, and TypeScript presets."
+    frontend/eslint.config.js: "Frontend ESLint flat config; applies JavaScript and React Hooks rules while ignoring dist, coverage, and Auth Kit files."
+    frontend/index.html: "Vite HTML entry; mounts #root and loads /src/main.jsx."
+    frontend/jest.config.cjs: "Frontend Jest configuration for jsdom, setupTests.js, and coverage collection."
+    frontend/package.json: "Frontend npm manifest with Vite dev/build/preview scripts, Jest test script, React Query, OIDC, React, and lint/test tooling."
+    frontend/tsconfig.json: "Frontend TypeScript configuration with strict checking, allowJs, DOM libs, noEmit, and React JSX."
+    frontend/vite.config.js: "Vite config; enables React plugin and proxies /api to VITE_API_URL or http://127.0.0.1:8000."
+
+  docs:
+    context/repo-map.yaml: "Repository map; records protected paths and one-line descriptions for tracked source, test, config, and documentation files."
+    docs/ard.md: "Architecture Requirements Document for the shared todo list: components, API contracts, data model, security, operations, and traceability."
+    docs/prd.md: "Product Requirements Document for the shared todo list: goals, scope, personas, functional requirements, constraints, risks, and success measures."
+    docs/ui/components.css: "Approved UI component CSS for layout, navigation, cards, buttons, forms, tabs, task rows, dialogs, toasts, and responsive behavior."
+    docs/ui/dialogs/delete-task.html: "Approved delete-task dialog prototype markup with Delete this task? heading, cancel, close, and Delete task actions."
+    docs/ui/dialogs/edit-task.html: "Approved edit-task dialog prototype markup with Task title field, personal-data hint, cancel, close, and Save changes actions."
+    docs/ui/digest.md: "UI digest summarizing approved screens, dialogs, visible text, controls, tokens, and implementation notes."
+    docs/ui/manifest.json: "UI prototype manifest listing generated prototype, tokens, component CSS, screens, dialogs, contract, and digest paths."
+    docs/ui/prototype.html: "Interactive approved prototype for the office todo board, including task CRUD simulation, filters, dialogs, theme toggle, and format helpers."
+    docs/ui/screens/shared-task-list--all.html: "Approved All tasks screen markup for the office todo board with create form, summary counts, filters, and open/done rows."
+    docs/ui/screens/shared-task-list--done.html: "Approved Done tasks screen markup showing the done-filter tab, summary counts, and done task row actions."
+    docs/ui/screens/shared-task-list--open.html: "Approved Open tasks screen markup showing the open-filter tab, summary counts, and open task row actions."
+    docs/ui/tokens.css: "Approved UI design tokens for fonts, spacing, radii, shadows, semantic colors, and light/dark color schemes."
+    docs/ui/ui-contract.json: "UI contract v1 describing navigation, shared task-list screens, edit/delete dialogs, fields, actions, statuses, formats, and prototype-only items."
