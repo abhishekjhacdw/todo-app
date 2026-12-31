@@ -1,0 +1,61 @@
+<section class="screen" data-screen="shared-task-list" aria-labelledby="page-title">
+            <div class="hero">
+              <div class="hero-row">
+                <div class="hero-copy">
+                  <p class="card-kicker">Office team page</p>
+                  <h1 id="page-title">Office todo board</h1>
+                  <p class="muted">Add, edit, complete, reopen, delete, and filter shared office tasks. No sign-in is required for anyone who can open this page.</p>
+                </div>
+                <span class="tag tag-warning"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.68-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path></svg> Do not enter personal data in task titles</span>
+              </div>
+            </div>
+
+            <section class="card elevated" aria-labelledby="add-task-title">
+              <div>
+                <p class="card-kicker">Add task</p>
+                <h2 class="card-title" id="add-task-title">Create a shared task</h2>
+              </div>
+              <form class="add-form" id="addTaskForm" novalidate="">
+                <div class="form-row">
+                  <div class="field">
+                    <label for="taskTitle">Task title</label>
+                    <input id="taskTitle" name="taskTitle" type="text" required="" placeholder="&lt;task title&gt;" aria-describedby="taskTitleHint taskTitleError" autocomplete="off">
+                    <div class="field-hint" id="taskTitleHint">Enter only the task title. Do not include names, email addresses, or other personal data.</div>
+                    <div class="field-error" id="taskTitleError"></div>
+                  </div>
+                  <button class="btn-primary" type="submit" id="addTaskButton"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg> Add task</button>
+                </div>
+              </form>
+            </section>
+
+            <section class="summary-row" aria-label="Task summary">
+              <div class="card stat"><span class="card-kicker">All tasks</span><span class="stat-value">2</span></div>
+              <div class="card stat"><span class="card-kicker">Open</span><span class="stat-value">1</span></div>
+              <div class="card stat"><span class="card-kicker">Done</span><span class="stat-value">1</span></div>
+            </section>
+
+            <section class="card-grid" aria-labelledby="list-title">
+              <div class="card elevated">
+                <div>
+                  <p class="card-kicker">Filter tasks</p>
+                  <h2 class="card-title" id="list-title">Open tasks</h2>
+                </div>
+                <div class="tabs" role="tablist" aria-label="Task status filters">
+                  <button class="tab" type="button" role="tab" data-filter="all" aria-selected="false">All <span class="sr-only">tasks</span><span aria-hidden="true">2</span></button>
+                  <button class="tab" type="button" role="tab" data-filter="open" aria-selected="true">Open <span class="sr-only">tasks</span><span aria-hidden="true">1</span></button>
+                  <button class="tab" type="button" role="tab" data-filter="done" aria-selected="false">Done <span class="sr-only">tasks</span><span aria-hidden="true">1</span></button>
+                </div>
+                <ul class="task-list"><li class="task-item">
+          <div class="task-main">
+            <span class="tag tag-info"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg> Open</span>
+            <div class="task-title ">Order printer paper for copy room</div>
+          </div>
+          <div class="task-actions">
+            <button class="btn-secondary" type="button" data-action="complete" data-id="task-1"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg> Mark done</button>
+            <button class="btn-ghost" type="button" data-action="edit" data-id="task-1"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path><path d="m15 5 4 4"></path></svg> Edit</button>
+            <button class="btn-ghost danger" type="button" data-action="delete" data-id="task-1"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><!-- +3 similar --></svg> Delete</button>
+          </div>
+        </li></ul>
+              </div>
+            </section>
+          </section>

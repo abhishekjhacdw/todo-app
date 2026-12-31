@@ -1,0 +1,355 @@
+{
+  "version": 1,
+  "source_sha256": "bd7d322f635a8fcbbb631850a5ae01986dce56dcc22fe7ee3b8d35a32b954554",
+  "fallback": false,
+  "personas": [],
+  "nav": [
+    {
+      "group": null,
+      "items": [
+        {
+          "label": "Shared task list",
+          "screen": "shared-task-list"
+        }
+      ]
+    }
+  ],
+  "screens": [
+    {
+      "key": "shared-task-list--all",
+      "name": "Office todo board",
+      "tab": "All",
+      "personas": [],
+      "headings": [
+        {
+          "level": 1,
+          "text": "Office todo board"
+        },
+        {
+          "level": 2,
+          "text": "Create a shared task"
+        },
+        {
+          "level": 2,
+          "text": "All tasks"
+        }
+      ],
+      "fields": [
+        {
+          "label": "Task title",
+          "type": "text",
+          "required": true
+        }
+      ],
+      "actions": [
+        {
+          "label": "Add task",
+          "element": "button",
+          "classes": [
+            "btn-primary"
+          ]
+        },
+        {
+          "label": "Edit",
+          "element": "button",
+          "classes": [
+            "btn-ghost"
+          ]
+        },
+        {
+          "label": "Delete",
+          "element": "button",
+          "classes": [
+            "btn-ghost",
+            "danger"
+          ]
+        }
+      ],
+      "tables": [],
+      "statuses": [
+        "Do not enter personal data in task titles",
+        "Open",
+        "Done"
+      ],
+      "states": [],
+      "dialogs": [
+        "edit-task",
+        "delete-task"
+      ]
+    },
+    {
+      "key": "shared-task-list--open",
+      "name": "Office todo board",
+      "tab": "Open",
+      "personas": [],
+      "headings": [
+        {
+          "level": 1,
+          "text": "Office todo board"
+        },
+        {
+          "level": 2,
+          "text": "Create a shared task"
+        },
+        {
+          "level": 2,
+          "text": "Open tasks"
+        }
+      ],
+      "fields": [
+        {
+          "label": "Task title",
+          "type": "text",
+          "required": true
+        }
+      ],
+      "actions": [
+        {
+          "label": "Add task",
+          "element": "button",
+          "classes": [
+            "btn-primary"
+          ]
+        },
+        {
+          "label": "Mark done",
+          "element": "button",
+          "classes": [
+            "btn-secondary"
+          ]
+        },
+        {
+          "label": "Edit",
+          "element": "button",
+          "classes": [
+            "btn-ghost"
+          ]
+        },
+        {
+          "label": "Delete",
+          "element": "button",
+          "classes": [
+            "btn-ghost",
+            "danger"
+          ]
+        }
+      ],
+      "tables": [],
+      "statuses": [
+        "Do not enter personal data in task titles",
+        "Open"
+      ],
+      "states": [],
+      "dialogs": [
+        "edit-task",
+        "delete-task"
+      ]
+    },
+    {
+      "key": "shared-task-list--done",
+      "name": "Office todo board",
+      "tab": "Done",
+      "personas": [],
+      "headings": [
+        {
+          "level": 1,
+          "text": "Office todo board"
+        },
+        {
+          "level": 2,
+          "text": "Create a shared task"
+        },
+        {
+          "level": 2,
+          "text": "Done tasks"
+        }
+      ],
+      "fields": [
+        {
+          "label": "Task title",
+          "type": "text",
+          "required": true
+        }
+      ],
+      "actions": [
+        {
+          "label": "Add task",
+          "element": "button",
+          "classes": [
+            "btn-primary"
+          ]
+        },
+        {
+          "label": "Mark not done",
+          "element": "button",
+          "classes": [
+            "btn-secondary"
+          ]
+        },
+        {
+          "label": "Edit",
+          "element": "button",
+          "classes": [
+            "btn-ghost"
+          ]
+        },
+        {
+          "label": "Delete",
+          "element": "button",
+          "classes": [
+            "btn-ghost",
+            "danger"
+          ]
+        }
+      ],
+      "tables": [],
+      "statuses": [
+        "Do not enter personal data in task titles",
+        "Done"
+      ],
+      "states": [],
+      "dialogs": [
+        "edit-task",
+        "delete-task"
+      ]
+    }
+  ],
+  "dialogs": [
+    {
+      "key": "edit-task",
+      "name": "Edit task title",
+      "screen": "shared-task-list",
+      "personas": [],
+      "headings": [
+        {
+          "level": 2,
+          "text": "Edit task title"
+        }
+      ],
+      "fields": [
+        {
+          "label": "Task title",
+          "type": "text",
+          "required": true
+        }
+      ],
+      "actions": [
+        {
+          "label": "×",
+          "element": "button",
+          "classes": [
+            "btn-icon"
+          ]
+        },
+        {
+          "label": "Cancel",
+          "element": "button",
+          "classes": [
+            "btn-secondary"
+          ]
+        },
+        {
+          "label": "Save changes",
+          "element": "button",
+          "classes": [
+            "btn-primary"
+          ]
+        }
+      ],
+      "tables": [],
+      "statuses": [],
+      "states": [],
+      "footer_actions": [
+        "Cancel",
+        "Save changes"
+      ]
+    },
+    {
+      "key": "delete-task",
+      "name": "Delete task",
+      "screen": "shared-task-list",
+      "personas": [],
+      "headings": [
+        {
+          "level": 2,
+          "text": "Delete this task?"
+        }
+      ],
+      "fields": [],
+      "actions": [
+        {
+          "label": "×",
+          "element": "button",
+          "classes": [
+            "btn-icon"
+          ]
+        },
+        {
+          "label": "Cancel",
+          "element": "button",
+          "classes": [
+            "btn-secondary"
+          ]
+        },
+        {
+          "label": "Delete task",
+          "element": "button",
+          "classes": [
+            "btn-secondary",
+            "danger"
+          ]
+        }
+      ],
+      "tables": [],
+      "statuses": [],
+      "states": [],
+      "footer_actions": [
+        "Cancel",
+        "Delete task"
+      ]
+    }
+  ],
+  "formats": {
+    "examples": [
+      {
+        "fn": "date",
+        "input": "2026-01-04",
+        "output": "Jan 4, 2026"
+      },
+      {
+        "fn": "date",
+        "input": "2027-01-04",
+        "output": "Jan 4, 2027"
+      },
+      {
+        "fn": "dateTime",
+        "input": 1799055000000,
+        "output": "Jan 4, 2027, 9:30 AM UTC"
+      },
+      {
+        "fn": "period",
+        "input": [
+          2027,
+          1
+        ],
+        "output": "Q1 2027"
+      }
+    ]
+  },
+  "fonts": {
+    "body": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+    "h1": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif"
+  },
+  "prototype_only": [
+    {
+      "id": "theme-toggle",
+      "description": "Switches between light and dark themes for stakeholder review",
+      "selector": "#themeToggle"
+    },
+    {
+      "id": "browser-storage",
+      "description": "Uses browser storage to demonstrate task persistence after page refresh in the prototype",
+      "selector": null
+    }
+  ]
+}

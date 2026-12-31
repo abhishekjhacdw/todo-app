@@ -1,0 +1,114 @@
+{
+  "feature": "FEAT-001",
+  "tasks": [
+    {
+      "id": 1001,
+      "title": "Replace lobby light bulbs",
+      "is_done": false,
+      "created_at": "2026-01-05T09:00:00Z",
+      "updated_at": "2026-01-05T09:00:00Z"
+    },
+    {
+      "id": 1002,
+      "title": "Check conference room displays",
+      "is_done": false,
+      "created_at": "2026-01-05T09:15:00Z",
+      "updated_at": "2026-01-05T09:15:00Z"
+    },
+    {
+      "id": 1003,
+      "title": "File printer paper order",
+      "is_done": true,
+      "created_at": "2026-01-05T09:30:00Z",
+      "updated_at": "2026-01-05T10:00:00Z"
+    },
+    {
+      "id": 1004,
+      "title": "Archive vendor invoices",
+      "is_done": true,
+      "created_at": "2026-01-05T09:45:00Z",
+      "updated_at": "2026-01-05T10:15:00Z"
+    },
+    {
+      "id": 1005,
+      "title": "Restock reception visitor badges",
+      "is_done": false,
+      "created_at": "2026-01-05T10:30:00Z",
+      "updated_at": "2026-01-05T10:30:00Z"
+    },
+    {
+      "id": 1006,
+      "title": "Replace lobby light bulbs before Friday",
+      "is_done": false,
+      "created_at": "2026-01-05T09:00:00Z",
+      "updated_at": "2026-01-05T10:45:00Z"
+    }
+  ],
+  "scenarios": {
+    "FAC-001": {
+      "description": "Add task creates an Open task from a non-empty Task title.",
+      "taskTitles": [
+        "Restock reception visitor badges"
+      ],
+      "expectedStatuses": {
+        "Restock reception visitor badges": "open"
+      }
+    },
+    "FAC-002": {
+      "description": "Edit task title saves the changed title after refresh.",
+      "taskTitles": [
+        "Replace lobby light bulbs",
+        "Replace lobby light bulbs before Friday"
+      ],
+      "expectedStatuses": {
+        "Replace lobby light bulbs": "open",
+        "Replace lobby light bulbs before Friday": "open"
+      }
+    },
+    "FAC-003": {
+      "description": "Mark done and Mark not done save the final statuses after refresh.",
+      "taskTitles": [
+        "Check conference room displays",
+        "File printer paper order"
+      ],
+      "expectedStatuses": {
+        "Check conference room displays": "done",
+        "File printer paper order": "open"
+      }
+    },
+    "FAC-004": {
+      "description": "Delete task removes the selected task after refresh.",
+      "taskTitles": [
+        "Replace lobby light bulbs"
+      ],
+      "expectedAbsent": [
+        "Replace lobby light bulbs"
+      ]
+    },
+    "FAC-005": {
+      "description": "All, Open, and Done task filters show the correct status subsets.",
+      "taskTitles": [
+        "Replace lobby light bulbs",
+        "Check conference room displays",
+        "File printer paper order",
+        "Archive vendor invoices"
+      ],
+      "filterExpectations": {
+        "all": [
+          "Replace lobby light bulbs",
+          "Check conference room displays",
+          "File printer paper order",
+          "Archive vendor invoices"
+        ],
+        "open": [
+          "Replace lobby light bulbs",
+          "Check conference room displays"
+        ],
+        "done": [
+          "File printer paper order",
+          "Archive vendor invoices"
+        ]
+      }
+    }
+  }
+}

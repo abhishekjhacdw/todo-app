@@ -1,0 +1,3 @@
+/* Loads the approved UI token and component styles for the task board. */
+@import "../../docs/ui/tokens.css";
+@import "../../docs/ui/components.css";
