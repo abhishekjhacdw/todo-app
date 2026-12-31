@@ -1,0 +1,71 @@
+body {
+  margin: 0;
+  font-family:
+    Inter,
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+  background: #f6f7f9;
+  color: #17202a;
+}
+
+button {
+  font: inherit;
+}
+
+.app-shell {
+  min-height: 100vh;
+  padding: 32px;
+}
+
+.app-header {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  margin: 0 auto 24px;
+  max-width: 960px;
+}
+
+.app-header h1 {
+  font-size: 2rem;
+  line-height: 1.2;
+  margin: 0;
+}
+
+.eyebrow {
+  color: #667085;
+  font-size: 0.875rem;
+  margin: 0 0 4px;
+}
+
+.sign-out-button {
+  background: #17202a;
+  border: 0;
+  border-radius: 6px;
+  color: #ffffff;
+  cursor: pointer;
+  padding: 10px 14px;
+}
+
+.task-panel {
+  background: #ffffff;
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
+  margin: 0 auto;
+  max-width: 960px;
+  padding: 24px;
+}
+
+.task-panel h2 {
+  font-size: 1.125rem;
+  margin: 0 0 8px;
+}
+
+.task-panel p {
+  color: #475467;
+  margin: 0;
+}

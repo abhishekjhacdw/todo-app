@@ -1,0 +1,17 @@
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+extend-exclude = ["api/auth"]
+
+[tool.ruff.lint]
+select = ["E", "F", "B", "I", "UP", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["S101"]
+
+[tool.coverage.run]
+source = ["api"]
+omit = ["api/auth/*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

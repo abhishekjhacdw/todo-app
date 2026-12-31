@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "showLoginCredentials": false,
+  "processes": [
+    {
+      "type": "fastapi",
+      "name": "backend",
+      "workdir": "backend",
+      "entrypoint": "api.main:app",
+      "healthPath": "/api/health"
+    },
+    {
+      "type": "react",
+      "name": "frontend",
+      "workdir": "frontend",
+      "script": "dev"
+    }
+  ],
+  "seed": {
+    "enabled": true,
+    "command": "python -m api.seed_demo_data",
+    "workdir": "backend"
+  }
+}
