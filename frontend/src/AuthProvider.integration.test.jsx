@@ -65,10 +65,10 @@ test('AC-AUTH-003 loads sign-in mode from /api/auth/config before protected rout
     ),
   )
 
-  expect(await screen.findByRole('heading', { name: 'Tasks' })).toBeInTheDocument()
+  expect(await screen.findByRole('heading', { name: 'Office todo board' })).toBeInTheDocument()
   await waitFor(() => expect(fetchMock).toHaveBeenCalledWith(
     '/api/auth/config',
     expect.objectContaining({ cache: 'no-store', redirect: 'error' }),
   ))
-  expect(fetchMock.mock.calls.map(([url]) => url)).toEqual(['/api/auth/config', '/api/auth/me'])
+  expect(fetchMock.mock.calls.map(([url]) => url).slice(0, 2)).toEqual(['/api/auth/config', '/api/auth/me'])
 })

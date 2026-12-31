@@ -15,6 +15,17 @@ jest.mock('./auth/RequireAuth', () => ({
   },
 }))
 
+jest.mock('./auth/RequireRole', () => ({
+  RequireRole({ children, roles }) {
+    const react = jest.requireActual('react')
+    return react.createElement(
+      'section',
+      { 'data-testid': 'require-auth', 'data-roles': roles.join(',') },
+      children,
+    )
+  },
+}))
+
 jest.mock('./auth/callback', () => ({
   AuthCallback({ navigate }) {
     const react = jest.requireActual('react')
@@ -29,6 +40,12 @@ jest.mock('./auth/callback', () => ({
 jest.mock('./auth/useAuth', () => ({
   useAuth() {
     return {
+      authFetch: jest.fn().mockResolvedValue({
+        ok: true,
+        status: 200,
+        json: jest.fn().mockResolvedValue([]),
+      }),
+      hasRole: (role) => role === 'user',
       signOut: mockSignOut,
       finishSignIn: mockFinishSignIn,
     }
@@ -64,7 +81,13 @@ test('AC-AUTH-004 wraps app screens and signs out through the Auth Kit', async (
   render(React.createElement(App))
   await user.click(screen.getByRole('button', { name: 'Sign out' }))
 
+  const boardHeading = screen.getByRole('heading', { name: 'Office todo board' })
+
   expect(screen.getByTestId('require-auth')).toBeInTheDocument()
-  expect(screen.getByRole('heading', { name: 'Tasks' })).toBeInTheDocument()
+  expect(boardHeading).toBeInTheDocument()
+  expect(boardHeading.closest('[data-roles]')).toHaveAttribute(
+    'data-roles',
+    'user',
+  )
   expect(mockSignOut).toHaveBeenCalledTimes(1)
 })
