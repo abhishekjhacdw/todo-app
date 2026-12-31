@@ -1,6 +1,8 @@
 // Builds the shared office task-list screens.
 import React, { useEffect, useMemo, useState } from 'react'
 import { useAuth } from '../auth/useAuth'
+import { DeleteTaskDialog } from '../components/tasks/DeleteTaskDialog'
+import { EditTaskDialog } from '../components/tasks/EditTaskDialog'
 import { TaskCreatePanel } from '../components/tasks/TaskCreatePanel'
 import { TaskListPanel } from '../components/tasks/TaskListPanel'
 import { useTaskStore } from '../store/taskStore'
@@ -32,6 +34,8 @@ export function SharedTaskList() {
   const { authFetch, signOut } = useAuth()
   const taskStore = useTaskStore(authFetch)
   const [filter, setFilter] = useState(filterFromUrl)
+  const [editingTask, setEditingTask] = useState(null)
+  const [deletingTask, setDeletingTask] = useState(null)
 
   useEffect(() => {
     const handleRouteChange = () => setFilter(filterFromUrl())
@@ -59,17 +63,22 @@ export function SharedTaskList() {
     await taskStore.add(title)
   }
 
-  async function handleEdit(task) {
-    const nextTitle = window.prompt('Task title', task.title)
-    if (nextTitle && nextTitle.trim()) {
-      await taskStore.editTitle(task.id, nextTitle.trim())
-    }
+  function handleEdit(task) {
+    setEditingTask(task)
   }
 
-  async function handleDelete(task) {
-    if (window.confirm(`Delete ${task.title}?`)) {
-      await taskStore.deleteTask(task.id)
-    }
+  function handleDelete(task) {
+    setDeletingTask(task)
+  }
+
+  async function handleSaveTitle(taskId, title) {
+    await taskStore.editTitle(taskId, title)
+    setEditingTask(null)
+  }
+
+  async function handleConfirmDelete(taskId) {
+    await taskStore.deleteTask(taskId)
+    setDeletingTask(null)
   }
 
   return React.createElement(
@@ -184,6 +193,18 @@ export function SharedTaskList() {
             onFilterChange: handleFilterChange,
             onMarkDone: taskStore.markDone,
             onMarkNotDone: taskStore.markNotDone,
+          }),
+          React.createElement(EditTaskDialog, {
+            busy: taskStore.loading,
+            task: editingTask,
+            onClose: () => setEditingTask(null),
+            onSave: handleSaveTitle,
+          }),
+          React.createElement(DeleteTaskDialog, {
+            busy: taskStore.loading,
+            task: deletingTask,
+            onClose: () => setDeletingTask(null),
+            onDelete: handleConfirmDelete,
           }),
         ),
       ),

@@ -108,6 +108,10 @@ function setRoute(path) {
   window.history.replaceState({}, '', path)
 }
 
+function taskItemFor(title) {
+  return screen.getByText(title).closest('.task-item')
+}
+
 beforeEach(() => {
   mockAuthFetch.mockClear()
   mockSignOut.mockClear()
@@ -217,4 +221,174 @@ test('AC-015 reloads tasks from the backend after page refresh', async () => {
   })
   expect(mockAuthFetch.mock.calls.filter(([path]) => path === '/api/tasks?status=all').length)
     .toBeGreaterThanOrEqual(2)
+})
+
+test('AC-016 chooses Edit and sees the Edit task title dialog', async () => {
+  /**
+   * feature_id=REQ-002 run_id=f2c73246e6ad47a2a3a5e03b31c0f217
+   * task_id=TASK-004 ac_id=AC-016 verifies Edit opens required dialog controls.
+   */
+  const user = userEvent.setup()
+  render(React.createElement(App))
+
+  expect(await screen.findByText('Order printer paper for copy room')).toBeInTheDocument()
+  await user.click(
+    within(taskItemFor('Order printer paper for copy room')).getByRole('button', { name: 'Edit' }),
+  )
+
+  const dialog = screen.getByRole('dialog', { name: 'Edit task title' })
+  expect(dialog).toBeInTheDocument()
+  expect(within(dialog).getByLabelText('Task title')).toBeRequired()
+  expect(within(dialog).getByRole('button', { name: '\u00d7' })).toBeInTheDocument()
+  expect(within(dialog).getByRole('button', { name: 'Cancel' })).toBeInTheDocument()
+  expect(within(dialog).getByRole('button', { name: 'Save changes' })).toBeInTheDocument()
+})
+
+test('AC-017 saves Task title changes and keeps them after page refresh', async () => {
+  /**
+   * feature_id=REQ-004 run_id=f2c73246e6ad47a2a3a5e03b31c0f217
+   * task_id=TASK-004 ac_id=AC-017 verifies edited titles persist through API reload.
+   */
+  const user = userEvent.setup()
+  const firstRender = render(React.createElement(App))
+
+  expect(await screen.findByText('Order printer paper for copy room')).toBeInTheDocument()
+  await user.click(
+    within(taskItemFor('Order printer paper for copy room')).getByRole('button', { name: 'Edit' }),
+  )
+  const dialog = screen.getByRole('dialog', { name: 'Edit task title' })
+  const input = within(dialog).getByLabelText('Task title')
+  await user.clear(input)
+  await user.type(input, 'Restock break room tea')
+  await user.click(within(dialog).getByRole('button', { name: 'Save changes' }))
+
+  expect(await screen.findByText('Restock break room tea')).toBeInTheDocument()
+  expect(screen.queryByText('Order printer paper for copy room')).not.toBeInTheDocument()
+  expect(mockAuthFetch.mock.calls.some(([path, options]) => (
+    path === '/api/tasks/1' && options?.method === 'PATCH'
+  ))).toBe(true)
+
+  firstRender.unmount()
+  render(React.createElement(App))
+
+  expect(await screen.findByText('Restock break room tea')).toBeInTheDocument()
+  expect(screen.queryByText('Order printer paper for copy room')).not.toBeInTheDocument()
+})
+
+test('AC-018 Cancel or \u00d7 closes Edit task title without changing the title', async () => {
+  /**
+   * feature_id=REQ-004 run_id=f2c73246e6ad47a2a3a5e03b31c0f217
+   * task_id=TASK-004 ac_id=AC-018 verifies edit cancellation does not patch data.
+   */
+  const user = userEvent.setup()
+  render(React.createElement(App))
+
+  expect(await screen.findByText('Order printer paper for copy room')).toBeInTheDocument()
+  await user.click(
+    within(taskItemFor('Order printer paper for copy room')).getByRole('button', { name: 'Edit' }),
+  )
+  let dialog = screen.getByRole('dialog', { name: 'Edit task title' })
+  await user.clear(within(dialog).getByLabelText('Task title'))
+  await user.type(within(dialog).getByLabelText('Task title'), 'Draft new lobby sign copy')
+  await user.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+
+  expect(screen.queryByRole('dialog', { name: 'Edit task title' })).not.toBeInTheDocument()
+  expect(screen.getByText('Order printer paper for copy room')).toBeInTheDocument()
+  expect(screen.queryByText('Draft new lobby sign copy')).not.toBeInTheDocument()
+
+  await user.click(
+    within(taskItemFor('Order printer paper for copy room')).getByRole('button', { name: 'Edit' }),
+  )
+  dialog = screen.getByRole('dialog', { name: 'Edit task title' })
+  await user.clear(within(dialog).getByLabelText('Task title'))
+  await user.type(within(dialog).getByLabelText('Task title'), 'Draft new lobby sign copy')
+  await user.click(within(dialog).getByRole('button', { name: '\u00d7' }))
+
+  expect(screen.queryByRole('dialog', { name: 'Edit task title' })).not.toBeInTheDocument()
+  expect(screen.getByText('Order printer paper for copy room')).toBeInTheDocument()
+  expect(mockAuthFetch.mock.calls.some(([, options]) => options?.method === 'PATCH')).toBe(false)
+})
+
+test('AC-019 chooses Delete and sees the Delete this task dialog', async () => {
+  /**
+   * feature_id=REQ-002 run_id=f2c73246e6ad47a2a3a5e03b31c0f217
+   * task_id=TASK-004 ac_id=AC-019 verifies Delete opens required dialog controls.
+   */
+  const user = userEvent.setup()
+  render(React.createElement(App))
+
+  expect(await screen.findByText('Order printer paper for copy room')).toBeInTheDocument()
+  await user.click(
+    within(taskItemFor('Order printer paper for copy room')).getByRole('button', { name: 'Delete' }),
+  )
+
+  const dialog = screen.getByRole('dialog', { name: 'Delete this task?' })
+  expect(dialog).toBeInTheDocument()
+  expect(within(dialog).getByRole('button', { name: '\u00d7' })).toBeInTheDocument()
+  expect(within(dialog).getByRole('button', { name: 'Cancel' })).toBeInTheDocument()
+  expect(within(dialog).getByRole('button', { name: 'Delete task' })).toBeInTheDocument()
+})
+
+test('AC-020 deletes a task and keeps it absent after page refresh', async () => {
+  /**
+   * feature_id=REQ-006 run_id=f2c73246e6ad47a2a3a5e03b31c0f217
+   * task_id=TASK-004 ac_id=AC-020 verifies deleted tasks stay absent after reload.
+   */
+  const user = userEvent.setup()
+  const firstRender = render(React.createElement(App))
+
+  expect(await screen.findByText('Order printer paper for copy room')).toBeInTheDocument()
+  await user.click(
+    within(taskItemFor('Order printer paper for copy room')).getByRole('button', { name: 'Delete' }),
+  )
+  await user.click(
+    within(screen.getByRole('dialog', { name: 'Delete this task?' }))
+      .getByRole('button', { name: 'Delete task' }),
+  )
+
+  await waitFor(() => {
+    expect(screen.queryByText('Order printer paper for copy room')).not.toBeInTheDocument()
+  })
+  expect(mockAuthFetch.mock.calls.some(([path, options]) => (
+    path === '/api/tasks/1' && options?.method === 'DELETE'
+  ))).toBe(true)
+
+  firstRender.unmount()
+  render(React.createElement(App))
+
+  await screen.findByText('Update lobby bulletin board')
+  expect(screen.queryByText('Order printer paper for copy room')).not.toBeInTheDocument()
+})
+
+test('AC-021 Cancel or \u00d7 closes Delete this task without deleting the task', async () => {
+  /**
+   * feature_id=REQ-006 run_id=f2c73246e6ad47a2a3a5e03b31c0f217
+   * task_id=TASK-004 ac_id=AC-021 verifies delete cancellation keeps task data.
+   */
+  const user = userEvent.setup()
+  render(React.createElement(App))
+
+  expect(await screen.findByText('Order printer paper for copy room')).toBeInTheDocument()
+  await user.click(
+    within(taskItemFor('Order printer paper for copy room')).getByRole('button', { name: 'Delete' }),
+  )
+  await user.click(
+    within(screen.getByRole('dialog', { name: 'Delete this task?' }))
+      .getByRole('button', { name: 'Cancel' }),
+  )
+
+  expect(screen.queryByRole('dialog', { name: 'Delete this task?' })).not.toBeInTheDocument()
+  expect(screen.getByText('Order printer paper for copy room')).toBeInTheDocument()
+
+  await user.click(
+    within(taskItemFor('Order printer paper for copy room')).getByRole('button', { name: 'Delete' }),
+  )
+  await user.click(
+    within(screen.getByRole('dialog', { name: 'Delete this task?' }))
+      .getByRole('button', { name: '\u00d7' }),
+  )
+
+  expect(screen.queryByRole('dialog', { name: 'Delete this task?' })).not.toBeInTheDocument()
+  expect(screen.getByText('Order printer paper for copy room')).toBeInTheDocument()
+  expect(mockAuthFetch.mock.calls.some(([, options]) => options?.method === 'DELETE')).toBe(false)
 })
