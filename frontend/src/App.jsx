@@ -1,8 +1,11 @@
 // Defines protected application routes and the public auth callback route.
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import React, { useCallback, useSyncExternalStore } from 'react'
 import { AuthCallback } from './auth/callback'
 import { RequireAuth } from './auth/RequireAuth'
 import { useAuth } from './auth/useAuth'
+
+const queryClient = new QueryClient()
 
 function navigateTo(path) {
   window.history.replaceState({}, '', path)
@@ -62,8 +65,12 @@ export function App() {
   }
 
   return React.createElement(
-    RequireAuth,
-    null,
-    React.createElement(SignedInShell),
+    QueryClientProvider,
+    { client: queryClient },
+    React.createElement(
+      RequireAuth,
+      null,
+      React.createElement(SignedInShell),
+    ),
   )
 }
