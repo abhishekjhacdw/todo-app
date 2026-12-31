@@ -6,13 +6,17 @@ import os
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, status
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from .auth.deps import auth_lifespan
 from .auth.routes import auth_mode
 from .auth.routes import router as auth_router
+from .models import init_db
+from .routes.tasks import router as tasks_router
 
 
 class HealthResponse(BaseModel):
@@ -26,6 +30,7 @@ class HealthResponse(BaseModel):
 async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
     """Start the Auth Kit before any other application startup work."""
     async with auth_lifespan(app):
+        init_db()
         yield
 
 
@@ -42,6 +47,19 @@ if app_base_url:
     )
 
 app.include_router(auth_router)
+app.include_router(tasks_router)
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_exception_handler(
+    _request: Request,
+    _exc: RequestValidationError,
+) -> JSONResponse:
+    """Return sanitized validation failures without echoing request bodies."""
+    return JSONResponse(
+        status_code=status.HTTP_400_BAD_REQUEST,
+        content={"detail": "Invalid request"},
+    )
 
 
 @app.get("/api/health", response_model=HealthResponse)
