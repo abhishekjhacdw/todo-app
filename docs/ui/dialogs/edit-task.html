@@ -1,0 +1,21 @@
+<section class="dialog" role="dialog" aria-modal="true" aria-labelledby="edit-dialog-title" data-dialog="edit-task" tabindex="-1">
+            <div class="dialog-header">
+              <div>
+                <p class="card-kicker">Edit task</p>
+                <h2 id="edit-dialog-title" class="card-title">Edit task title</h2>
+              </div>
+              <button class="btn-icon" type="button" data-close-dialog="" aria-label="Close edit task dialog">×</button>
+            </div>
+            <form id="editTaskForm" class="add-form" novalidate="">
+              <div class="field">
+                <label for="editTaskTitle">Task title</label>
+                <input id="editTaskTitle" name="editTaskTitle" type="text" required="" value="Order printer paper for copy room" aria-describedby="editTaskHint editTaskError" autocomplete="off">
+                <div class="field-hint" id="editTaskHint">Keep task titles free of names, email addresses, and other personal data.</div>
+                <div class="field-error" id="editTaskError"></div>
+              </div>
+              <div class="dialog-actions">
+                <button class="btn-secondary" type="button" data-close-dialog="">Cancel</button>
+                <button class="btn-primary" type="submit">Save changes</button>
+              </div>
+            </form>
+          </section>
